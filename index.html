@@ -109,6 +109,7 @@
         try {
           const releases = await fetchReleases();
           const builds = new Map();
+          const firstVersions = { Windows: "0.1.0", macOS: "0.7.0" };
           const assetPattern = /^CamelPlayer-(\d+\.\d+\.\d+)-(?:(win-x64\.zip|macos-arm64\.dmg)|(macos-arm64-)?SHA256SUMS\.txt)$/;
           for (const release of releases) {
             for (const asset of release.assets) {
@@ -123,7 +124,7 @@
             }
           }
           const rows = [...builds.values()].filter(({ packages }) => packages > 0).map(({ version, platform, packages, sums }) => {
-            const automaticUpdates = version === "0.1.0" ? 0 : Math.min(sums, packages);
+            const automaticUpdates = version === firstVersions[platform] ? 0 : Math.min(sums, packages);
             return { version, platform, downloads: packages, automaticUpdates, newDownloads: packages - automaticUpdates };
           }).sort((a, b) =>
             b.version.localeCompare(a.version, undefined, { numeric: true, sensitivity: "base" }) || b.platform.localeCompare(a.platform)
